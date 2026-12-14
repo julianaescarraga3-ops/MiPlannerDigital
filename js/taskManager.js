@@ -61,7 +61,7 @@ function createTaskHtml(task) {
 
                 <button type="button"
                     class="btn btn-success btn-sm done-button">
-                    Mark As Done
+                    Hecho
                 </button>
 
                 <button type="button"
@@ -216,6 +216,7 @@ class TaskManager {
 
     // Actualizar el contenido de la lista
     taskList.replaceChildren(...cards);
+    renderCalendar(this.tasks);
 
     // ==================================
     // ACTUALIZAR LA BARRA DE PROGRESO

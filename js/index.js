@@ -4,6 +4,12 @@
 
 const taskManager = new TaskManager();
 
+function localToday() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+}
 
 // ==========================================
 // CREAR CINCO TAREAS DE EJEMPLO
@@ -14,7 +20,7 @@ if (!taskManager.load()) {
         taskManager.addTask(
             `Tarea ${i}`,
             `Descripción de la tarea ${i}`,
-            '2026-11-30',
+            localToday(),
             'PORHACER'
         );
     }
@@ -26,6 +32,49 @@ if (!taskManager.load()) {
 // RENDERIZADO INICIAL
 // ==========================================
 
+const visibleMonth = new Date();
+visibleMonth.setDate(1);
+
+function renderCalendar(tasks) {
+    const year = visibleMonth.getFullYear();
+    const month = visibleMonth.getMonth();
+    const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+    const deliveryDates = new Set(tasks.map(task => task.dueDate));
+    const firstWeekday = (visibleMonth.getDay() + 6) % 7; // Lunes = 0
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    const weeks = document.querySelector('#dias-calendario');
+    weeks.replaceChildren();
+    document.querySelector('#mes-visible').textContent =
+        visibleMonth.toLocaleDateString('es', { month: 'long', year: 'numeric' });
+
+    for (let start = 1 - firstWeekday; start <= totalDays; start += 7) {
+        const row = weeks.insertRow();
+        for (let offset = 0; offset < 7; offset++) {
+            const day = start + offset;
+            const cell = row.insertCell();
+            if (day < 1 || day > totalDays) continue;
+
+            const label = document.createElement('span');
+            label.textContent = day;
+            if (deliveryDates.has(prefix + String(day).padStart(2, '0'))) {
+                label.className = 'dia-con-entregas';
+                const note = document.createElement('span');
+                note.className = 'visually-hidden';
+                note.textContent = ' con entregas';
+                label.append(note);
+            }
+            cell.append(label);
+        }
+    }
+}
+
+function changeMonth(step) {
+    visibleMonth.setMonth(visibleMonth.getMonth() + step);
+    renderCalendar(taskManager.tasks);
+}
+
+document.querySelector('#mes-anterior').addEventListener('click', () => changeMonth(-1));
+document.querySelector('#mes-siguiente').addEventListener('click', () => changeMonth(1));
 taskManager.render();
 
 
@@ -42,12 +91,24 @@ const descriptionInput = document.querySelector('#descripcion');
 const dateInput = document.querySelector('#fecha');
 const statusInput = document.querySelector('#estado');
 
+function updateMinimumDate() {
+    dateInput.min = localToday();
+}
+
+updateMinimumDate();
+dateInput.addEventListener('focus', updateMinimumDate);
 
 // ==========================================
 // VALIDAR FORMULARIO
 // ==========================================
 
 function validFormFieldInput(data) {
+
+    updateMinimumDate();
+    if (dateInput.validity.rangeUnderflow) {
+        dateInput.reportValidity();
+        return false;
+    }
 
     if (
         data.name.trim() === '' ||

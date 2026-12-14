@@ -9,6 +9,38 @@
 }
 
 /* CONFIGURACIÓN GENERAL */
+.spotify-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin: 1.5rem;
+    padding: 1rem;
+    border-radius: 15px;
+    background: var(--crema);
+    color: var(--marron);
+}
+
+.spotify-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.spotify-bar a { color: inherit; }
+.spotify-bar input { accent-color: var(--marron); width: 6rem; }
+.spotify-bar button {
+    border: 1px solid var(--marron);
+    border-radius: 2rem;
+    padding: 0.35rem 0.8rem;
+    background: var(--marron);
+    color: var(--crema);
+}
+.spotify-bar button:disabled { opacity: 0.5; }
+#spotify-message:not(:empty) { flex-basis: 100%; }
+
 body {
     margin: 0;
     min-height: 100vh;
@@ -31,29 +63,58 @@ body {
 
 /* ENCABEZADO */
 header {
-    display: inline-flex;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-start;
     gap: 15px;
 
-    background: rgba(249, 240, 219, 0.35);
     color: var(--marron);
-
-    padding: 15px 25px;
     margin: 20px;
+    text-align: left;
+}
 
+header h1,
+header p {
+    background: rgba(249, 240, 219, 0.35);
     border-radius: 18px;
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
 
     border: 1px solid rgba(255, 255, 255, 0.4);
-    text-align: left;
+}
+
+header p {
+    margin: 0 0 0 auto;
+    padding: 10px 16px;
+    font-style: italic;
+    font-size: 0.875rem;
+    color: #392c24;
+    text-align: right;
+}
+
+header h1,
+.panel h2 {
+    font-family: "Lora", Georgia, serif;
+    color: #392c24;
 }
 
 header h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
     margin: 0;
-    font-size: 2rem;
-    font-weight: bold;
+    padding: 15px 25px;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+}
+
+.simbolo-aire {
+    flex: none;
+    width: 1.65em;
+    height: 1.35em;
+    padding-right: 0.3em;
+    border-right: 1px solid currentColor;
 }
 
 
@@ -68,10 +129,53 @@ header h1 {
 }
 
 /* TÍTULOS DE LOS PANELES */
-.panel h2 {
-    color: var(--verde-oscuro);
-    font-size: 1.3rem;
+.panel-calendario {
+    height: auto;
+}
+
+.calendar-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.calendar-nav button {
+    background: transparent;
+    border: 0;
+    color: var(--marron);
+    font-size: 1.5rem;
+    padding: 0 0.6rem;
+}
+
+#calendario table {
+    width: 100%;
+    table-layout: fixed;
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+#calendario td > span {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9em;
+    height: 1.9em;
+}
+
+.dia-con-entregas {
+    border-radius: 50%;
+    background: var(--marron);
+    color: var(--crema);
     font-weight: bold;
+}
+
+.calendar-key {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+}
+
+.panel h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
     margin-bottom: 20px;
 }
 
@@ -86,7 +190,56 @@ header h1 {
     border-color: var(--marron);
 }
 
+/* BOTONES DE LAS TARJETAS */
+.task-card .btn {
+    --bs-btn-hover-color: var(--crema);
+    --bs-btn-hover-bg: var(--marron);
+    --bs-btn-hover-border-color: var(--marron);
+    --bs-btn-active-color: var(--crema);
+    --bs-btn-active-bg: var(--marron);
+    --bs-btn-active-border-color: var(--marron);
+    --bs-btn-focus-shadow-rgb: 90, 84, 79;
+}
+
+.toggle-task {
+    --bs-btn-color: var(--marron);
+    --bs-btn-bg: var(--crema);
+    --bs-btn-border-color: var(--verde-oscuro);
+}
+
+.done-button {
+    --bs-btn-color: var(--crema);
+    --bs-btn-bg: color-mix(in srgb, var(--verde-oscuro), var(--marron) 65%);
+    --bs-btn-border-color: var(--bs-btn-bg);
+    --bs-btn-disabled-color: var(--marron);
+    --bs-btn-disabled-bg: var(--verde-claro);
+    --bs-btn-disabled-border-color: var(--verde-claro);
+}
+
+.delete-button {
+    --bs-btn-color: var(--marron);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--marron);
+}
+
 /* BARRA DE PROGRESO */
+.panel-progreso {
+    height: auto;
+    padding: 14px 18px;
+    display: grid;
+    gap: 8px;
+}
+
+.panel-progreso h2,
+.panel-progreso p {
+    margin: 0;
+}
+
+.panel-progreso p {
+    text-align: center;
+    font-size: 0.875rem;
+}
+
 .progress {
     background-color: var(--gris-verde);
     height: 22px;
@@ -116,10 +269,6 @@ header h1 {
 
 /* ADAPTACIÓN A PANTALLAS PEQUEÑAS */
 @media (max-width: 991px) {
-    header h1 {
-        font-size: 1.6rem;
-    }
-
     .panel {
         margin-bottom: 15px;
     }
