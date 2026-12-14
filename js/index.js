@@ -132,33 +132,27 @@ taskList.addEventListener('click', function (event) {
 
     // CAMBIAR ESTADO DE LA TAREA
 
-    if (event.target.closest('.toggle-task')) {
+    if (event.target.closest('.done-button')) {
+        const task = taskManager.getTaskById(taskId);
+        if (!task) return;
 
+        task.status = 'DONE';
+    } else if (event.target.closest('.toggle-task')) {
         taskManager.changeTaskStatus(taskId);
-        taskManager.save();
-        taskManager.render();
-
-    }
-
-
-    // ELIMINAR TAREA
-
-    if (event.target.closest('.delete-button')) {
+    } else if (event.target.closest('.delete-button')) {
 
         const confirmDelete = confirm(
             '¿Estás segura de que deseas eliminar esta tarea?'
         );
 
-        if (confirmDelete) {
-
-            taskManager.deleteTask(taskId);
-            taskManager.save();
-            taskManager.render();
-
-        }
-
+        if (!confirmDelete) return;
+        taskManager.deleteTask(taskId);
+    } else {
+        return;
     }
 
+    taskManager.save();
+    taskManager.render();
 });
 
 // ==========================================

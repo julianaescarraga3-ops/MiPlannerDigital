@@ -14,10 +14,10 @@ const TASK_STATES = {
     label: "En proceso",
     css: "estado-proceso",
     action: "Finalizar tarea",
-    next: "FINALIZADA",
+    next: "DONE",
   },
 
-  FINALIZADA: {
+  DONE: {
     label: "Finalizada",
     css: "estado-finalizada",
     action: "Reabrir tarea",
@@ -60,6 +60,11 @@ function createTaskHtml(task) {
                 </button>
 
                 <button type="button"
+                    class="btn btn-success btn-sm done-button">
+                    Mark As Done
+                </button>
+
+                <button type="button"
                     class="btn btn-outline-danger btn-sm delete-button">
                     Eliminar
                 </button>
@@ -77,7 +82,7 @@ function createTaskHtml(task) {
   // Tachar el título cuando la tarea esté finalizada
   title.classList.toggle(
     "text-decoration-line-through",
-    task.status === "FINALIZADA",
+    task.status === "DONE",
   );
 
   // Estado de la tarea
@@ -97,6 +102,8 @@ function createTaskHtml(task) {
 
   // Texto del botón según el estado
   card.querySelector(".toggle-task").textContent = state.action;
+  card.querySelector(".toggle-task").hidden = task.status === "ENPROCESO";
+  card.querySelector(".done-button").disabled = task.status === "DONE";
 
   return card;
 }
@@ -132,8 +139,19 @@ class TaskManager {
   // CAMBIAR EL ESTADO DE UNA TAREA
   // ======================================
 
+  getTaskById(taskId) {
+    let foundTask;
+    for (const task of this.tasks) {
+      if (task.id === taskId) {
+        foundTask = task;
+        break;
+      }
+    }
+    return foundTask;
+  }
+
   changeTaskStatus(taskId) {
-    const task = this.tasks.find((task) => task.id === taskId);
+    const task = this.getTaskById(taskId);
 
     if (task) {
       task.status = TASK_STATES[task.status].next;
@@ -173,6 +191,11 @@ class TaskManager {
     }
 
     this.tasks = JSON.parse(tasksJson);
+    for (const task of this.tasks) {
+      if (task.status === "FINALIZADA") {
+        task.status = "DONE";
+      }
+    }
     const currentId = Number(localStorage.getItem("currentId"));
     this.currentId = this.tasks.reduce(
       (highestId, task) => Math.max(highestId, task.id),
@@ -199,7 +222,7 @@ class TaskManager {
     // ==================================
 
     const completed = this.tasks.filter(
-      (task) => task.status === "FINALIZADA",
+      (task) => task.status === "DONE",
     ).length;
 
     const percentage =
