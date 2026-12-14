@@ -201,6 +201,12 @@ header h1 {
     --bs-btn-focus-shadow-rgb: 90, 84, 79;
 }
 
+.edit-button {
+    --bs-btn-color: var(--marron);
+    --bs-btn-bg: var(--crema);
+    --bs-btn-border-color: var(--marron);
+}
+
 .toggle-task {
     --bs-btn-color: var(--marron);
     --bs-btn-bg: var(--crema);

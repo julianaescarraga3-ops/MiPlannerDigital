@@ -64,6 +64,8 @@ function createTaskHtml(task) {
                     Hecho
                 </button>
 
+                <button type="button" class="btn btn-sm edit-button">Editar</button>
+
                 <button type="button"
                     class="btn btn-outline-danger btn-sm delete-button">
                     Eliminar

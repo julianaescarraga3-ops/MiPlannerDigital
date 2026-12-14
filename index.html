@@ -43,11 +43,11 @@
             <!-- COLUMNA IZQUIERDA: FORMULARIO -->
             <section class="col-lg-3">
                 <div class="panel">
-                    <h2>Crear nueva tarea</h2>
+                    <h2 id="form-title">Crear nueva tarea</h2>
 
                     <!-- MENSAJE DE ERROR -->
                     <div id="errorMessage" class="alert alert-danger d-none" role="alert">
-                        Por favor, completa todos los campos antes de agregar la tarea.
+                        Por favor, completa todos los campos antes de guardar la tarea.
                     </div>
 
                     <form id="taskForm">
@@ -87,6 +87,8 @@
                                 <option value="PORHACER" selected>
                                     Pendiente
                                 </option>
+                                <option value="ENPROCESO">En proceso</option>
+                                <option value="DONE">Finalizada</option>
                             </select>
                         </div>
 
@@ -95,6 +97,7 @@
                             + Agregar tarea
                         </button>
 
+                        <button type="button" id="cancel-edit" class="btn w-100 mt-2" hidden>Cancelar edición</button>
                     </form>
                 </div>
             </section>

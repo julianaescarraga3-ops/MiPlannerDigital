@@ -90,13 +90,40 @@ const nameInput = document.querySelector('#nombre');
 const descriptionInput = document.querySelector('#descripcion');
 const dateInput = document.querySelector('#fecha');
 const statusInput = document.querySelector('#estado');
+const formTitle = document.querySelector('#form-title');
+const submitButton = taskForm.querySelector('[type="submit"]');
+const cancelEdit = document.querySelector('#cancel-edit');
+let editingTask = null;
+
+function showTaskForm(task = null) {
+    editingTask = task;
+    taskForm.reset();
+    errorMessage.classList.add('d-none');
+    formTitle.textContent = task ? 'Editar tarea' : 'Crear nueva tarea';
+    submitButton.textContent = task ? 'Guardar cambios' : '+ Agregar tarea';
+    cancelEdit.hidden = !task;
+    if (task) {
+        nameInput.value = task.name;
+        descriptionInput.value = task.description;
+        dateInput.value = task.dueDate;
+        statusInput.value = task.status;
+        nameInput.focus();
+    }
+    updateMinimumDate();
+}
+
+cancelEdit.addEventListener('click', () => showTaskForm());
 
 function updateMinimumDate() {
-    dateInput.min = localToday();
+    const today = localToday();
+    // Una tarea vencida puede conservar su fecha, pero no recibir otra fecha pasada.
+    const keepingDate = editingTask && dateInput.value === editingTask.dueDate;
+    dateInput.min = keepingDate && dateInput.value < today ? dateInput.value : today;
 }
 
 updateMinimumDate();
 dateInput.addEventListener('focus', updateMinimumDate);
+dateInput.addEventListener('input', updateMinimumDate);
 
 // ==========================================
 // VALIDAR FORMULARIO
@@ -153,23 +180,19 @@ taskForm.addEventListener('submit', function (event) {
         return;
     }
 
-    // Agregar la tarea a TaskManager
-    taskManager.addTask(
-        data.name,
-        data.description,
-        data.dueDate,
-        data.status
-    );
+    if (editingTask) {
+        editingTask.name = data.name;
+        editingTask.description = data.description;
+        editingTask.dueDate = data.dueDate;
+    } else {
+        taskManager.addTask(data.name, data.description, data.dueDate, data.status);
+    }
 
     // Actualizar las tarjetas y la barra de progreso
     taskManager.save();
     taskManager.render();
 
-    // Limpiar el formulario
-    taskForm.reset();
-
-    // Verificar las tareas almacenadas
-    console.log(taskManager.tasks);
+    showTaskForm();
 
 });
 
@@ -193,7 +216,10 @@ taskList.addEventListener('click', function (event) {
 
     // CAMBIAR ESTADO DE LA TAREA
 
-    if (event.target.closest('.done-button')) {
+    if (event.target.closest('.edit-button')) {
+        showTaskForm(taskManager.getTaskById(taskId));
+        return;
+    } else if (event.target.closest('.done-button')) {
         const task = taskManager.getTaskById(taskId);
         if (!task) return;
 
@@ -208,18 +234,12 @@ taskList.addEventListener('click', function (event) {
 
         if (!confirmDelete) return;
         taskManager.deleteTask(taskId);
+        if (editingTask?.id === taskId) showTaskForm();
     } else {
         return;
     }
 
+    if (editingTask) statusInput.value = editingTask.status;
     taskManager.save();
     taskManager.render();
 });
-
-// ==========================================
-// VERIFICACIÓN INICIAL EN CONSOLA
-// ==========================================
-
-console.log('JavaScript está conectado correctamente');
-
-console.log(taskManager.tasks);
