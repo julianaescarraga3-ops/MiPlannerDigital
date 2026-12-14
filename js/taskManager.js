@@ -52,9 +52,19 @@ function createTaskHtml(task) {
                 <span class="task-date"></span>
             </p>
 
-            <button type="button"
-                class="btn btn-outline-success btn-sm toggle-task">
-            </button>
+            <!-- BOTONES DE ACCIÓN -->
+            <div class="d-flex flex-wrap gap-2">
+
+                <button type="button"
+                    class="btn btn-outline-success btn-sm toggle-task">
+                </button>
+
+                <button type="button"
+                    class="btn btn-outline-danger btn-sm delete-button">
+                    Eliminar
+                </button>
+
+            </div>
 
         </div>
     `;
@@ -129,7 +139,47 @@ class TaskManager {
       task.status = TASK_STATES[task.status].next;
     }
   }
+  // ==========================================
+  // ELIMINAR UNA TAREA
+  // ==========================================
 
+  deleteTask(taskId) {
+    const newTasks = [];
+
+    for (const task of this.tasks) {
+      if (task.id !== taskId) {
+        newTasks.push(task);
+      }
+    }
+
+    this.tasks = newTasks;
+  }
+  // ==========================================
+  // GUARDAR TAREAS EN LOCALSTORAGE
+  // ==========================================
+
+  save() {
+    const tasksJson = JSON.stringify(this.tasks);
+
+    localStorage.setItem("tasks", tasksJson);
+
+    localStorage.setItem("currentId", String(this.currentId));
+  }
+
+  load() {
+    const tasksJson = localStorage.getItem("tasks");
+    if (tasksJson === null) {
+      return false;
+    }
+
+    this.tasks = JSON.parse(tasksJson);
+    const currentId = Number(localStorage.getItem("currentId"));
+    this.currentId = this.tasks.reduce(
+      (highestId, task) => Math.max(highestId, task.id),
+      Number.isSafeInteger(currentId) ? currentId : 0,
+    );
+    return true;
+  }
   // ======================================
   // RENDERIZAR LAS TAREAS
   // ======================================

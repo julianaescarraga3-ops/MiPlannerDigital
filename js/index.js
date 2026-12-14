@@ -9,15 +9,16 @@ const taskManager = new TaskManager();
 // CREAR CINCO TAREAS DE EJEMPLO
 // ==========================================
 
-for (let i = 1; i <= 5; i++) {
-
-    taskManager.addTask(
-        `Tarea ${i}`,
-        `Descripción de la tarea ${i}`,
-        '2026-11-30',
-        'PORHACER'
-    );
-
+if (!taskManager.load()) {
+    for (let i = 1; i <= 5; i++) {
+        taskManager.addTask(
+            `Tarea ${i}`,
+            `Descripción de la tarea ${i}`,
+            '2026-11-30',
+            'PORHACER'
+        );
+    }
+    taskManager.save();
 }
 
 
@@ -100,6 +101,7 @@ taskForm.addEventListener('submit', function (event) {
     );
 
     // Actualizar las tarjetas y la barra de progreso
+    taskManager.save();
     taskManager.render();
 
     // Limpiar el formulario
@@ -112,20 +114,13 @@ taskForm.addEventListener('submit', function (event) {
 
 
 // ==========================================
-// EVENTO: CAMBIAR ESTADO DE UNA TAREA
+// EVENTOS: CAMBIAR ESTADO Y ELIMINAR TAREAS
 // ==========================================
 
 taskList.addEventListener('click', function (event) {
 
-    // Identificar el botón seleccionado
-    const button = event.target.closest('.toggle-task');
-
-    if (!button) {
-        return;
-    }
-
-    // Identificar la tarjeta correspondiente
-    const parentTask = button.closest('[data-task-id]');
+    // Identificar la tarjeta seleccionada
+    const parentTask = event.target.closest('[data-task-id]');
 
     if (!parentTask) {
         return;
@@ -134,17 +129,37 @@ taskList.addEventListener('click', function (event) {
     // Obtener el identificador de la tarea
     const taskId = Number(parentTask.dataset.taskId);
 
-    // Cambiar el estado de la tarea
-    taskManager.changeTaskStatus(taskId);
 
-    // Actualizar la interfaz
-    taskManager.render();
+    // CAMBIAR ESTADO DE LA TAREA
 
-    // Verificar los cambios en consola
-    console.log(taskManager.tasks);
+    if (event.target.closest('.toggle-task')) {
+
+        taskManager.changeTaskStatus(taskId);
+        taskManager.save();
+        taskManager.render();
+
+    }
+
+
+    // ELIMINAR TAREA
+
+    if (event.target.closest('.delete-button')) {
+
+        const confirmDelete = confirm(
+            '¿Estás segura de que deseas eliminar esta tarea?'
+        );
+
+        if (confirmDelete) {
+
+            taskManager.deleteTask(taskId);
+            taskManager.save();
+            taskManager.render();
+
+        }
+
+    }
 
 });
-
 
 // ==========================================
 // VERIFICACIÓN INICIAL EN CONSOLA
